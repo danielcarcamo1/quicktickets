@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  api1:
+    build: ./api
+    container_name: api1
+    environment:
+      - INSTANCE_ID=api-1
+    networks:
+      - backend
+
+  api2:
+    build: ./api
+    container_name: api2
+    environment:
+      - INSTANCE_ID=api-2
+    networks:
+      - backend
+
+  api3:
+    build: ./api
+    container_name: api3
+    environment:
+      - INSTANCE_ID=api-3
+    networks:
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    container_name: quicktickets-nginx
+    ports:
+      - "8080:80"   # accedes desde tu máquina en http://localhost:8080
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api1
+      - api2
+      - api3
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
